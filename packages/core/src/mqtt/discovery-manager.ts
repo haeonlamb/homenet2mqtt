@@ -431,7 +431,7 @@ export class DiscoveryManager {
         if (entity.state_brightness || entity.command_brightness) {
           payload.brightness_state_topic = `${this.mqttTopicPrefix}/${id}/state`;
           payload.brightness_command_topic = `${this.mqttTopicPrefix}/${id}/brightness/set`;
-          payload.brightness_scale = 255;
+          payload.brightness_scale = entity.brightness_scale ?? 255;
           payload.brightness_value_template = '{{ value_json.brightness }}';
         }
 
