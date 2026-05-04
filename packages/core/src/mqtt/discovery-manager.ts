@@ -640,10 +640,10 @@ export class DiscoveryManager {
           payload.action_template = '{{ value_json.action }}';
         }
 
-        // Dynamically determine available modes
+        // Dynamically determine available modes — accept either state_X or command_X
         const availableModes: string[] = [];
         for (const mode of CLIMATE_MODES) {
-          if (entity[`state_${mode}`]) {
+          if (entity[`state_${mode}`] || entity[`command_${mode}`]) {
             availableModes.push(mode);
           }
         }
@@ -653,7 +653,9 @@ export class DiscoveryManager {
           payload.modes = availableModes;
           payload.mode_command_topic = `${this.mqttTopicPrefix}/${id}/mode/set`;
           payload.mode_state_topic = `${this.mqttTopicPrefix}/${id}/state`;
-          payload.mode_state_template = '{{ value_json.mode }}';
+          // When power is off, force HA mode to 'off' regardless of last broadcast mode
+          payload.mode_state_template =
+            "{{ 'off' if value_json.power == 'off' else value_json.mode }}";
         }
 
         const fanModes = new Set<string>();
