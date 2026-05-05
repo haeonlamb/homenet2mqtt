@@ -128,4 +128,26 @@ describe('GenericDevice', () => {
     );
     expect(basementUpdate).toEqual({ value: 'B1' });
   });
+
+  it('should not compile state_class as CEL (HA discovery metadata)', () => {
+    const protocolConfig: ProtocolConfig = {};
+    const deviceConfig: DeviceConfig = {
+      id: 'plug_power',
+      name: 'Plug Power',
+      state: { data: [0x10] },
+    };
+
+    const device = new GenericDevice(
+      {
+        ...deviceConfig,
+        state_value: 'data[1]',
+        state_class: 'measurement',
+        unit_of_measurement: 'W',
+      } as DeviceConfig & { state_value: string; state_class: string; unit_of_measurement: string },
+      protocolConfig,
+    );
+
+    const updates = device.parseData(Buffer.from([0x10, 0x42]));
+    expect(updates).toEqual({ value: 0x42 });
+  });
 });

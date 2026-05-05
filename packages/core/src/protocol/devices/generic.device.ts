@@ -21,6 +21,11 @@ interface StateScript {
   script: CompiledScript;
 }
 
+// HA discovery metadata that shares the `state_` prefix but is NOT a CEL script.
+// Without this denylist, `state_class: measurement` (a HA enum value) gets
+// compiled as CEL and fails at runtime with "Unknown variable: measurement".
+const STATE_METADATA_KEYS: ReadonlySet<string> = new Set(['state_class', 'state_topic']);
+
 /**
  * A versatile device implementation that supports dynamic parsing and command generation
  * using schema-based configurations and CEL (Common Expression Language) expressions.
@@ -62,7 +67,7 @@ export class GenericDevice extends Device {
       const value = entityConfig[key];
       if (typeof value !== 'string') continue;
 
-      if (key.startsWith('state_') && key !== 'state_class') {
+      if (key.startsWith('state_') && !STATE_METADATA_KEYS.has(key)) {
         // Prepare State Parsing Scripts
         const mappedKey = mapStateKey(key);
         try {
