@@ -1,15 +1,14 @@
-name: Homenet2MQTT
-version: 3.4.1
+name: Homenet2MQTT (NASA)
+version: "3.4.1-nasa.1"
 breaking_versions: [2.0.0]
 slug: h2m
-description: Bridge between RS485 HomeNet devices and MQTT (supports multi-port/topic mapping).
-url: https://github.com/wooooooooooook/homenet2mqtt
+description: Bridge between RS485 HomeNet devices and MQTT — fork with Samsung NASA HVAC support (rebased on upstream 3.4.1).
+url: https://github.com/haeon-archive/homenet2mqtt
 arch:
   - aarch64
-  - amd64
 startup: application
 boot: auto
-image: "nubiz/homenet2mqtt"
+image: "ghcr.io/haeon-archive/homenet2mqtt"
 map:
   - type: homeassistant_config
     read_only: false

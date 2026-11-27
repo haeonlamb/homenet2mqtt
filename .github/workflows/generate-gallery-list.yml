@@ -11,6 +11,8 @@ on:
 
 jobs:
   generate-list:
+    # fork: upstream publishing pipeline (Docker Hub / addons repo) only runs in upstream
+    if: github.repository == 'wooooooooooook/homenet2mqtt'
     runs-on: ubuntu-latest
     permissions:
       contents: write
