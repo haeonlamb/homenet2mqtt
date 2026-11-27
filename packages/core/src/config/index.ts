@@ -600,7 +600,8 @@ export function validateConfig(
         'sensor',
       ];
 
-      if (entity.optimistic !== true) {
+      // NASA entities are matched by frame src/dst + `nasa.messages`, not by a `state` schema.
+      if (entity.optimistic !== true && (entity as any).nasa === undefined) {
         if (stateRequiredTypes.includes(type)) {
           if (entity.state === undefined || hasEmptySchema(entity.state)) {
             errors.push(
