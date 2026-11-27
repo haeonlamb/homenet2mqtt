@@ -72,12 +72,7 @@ export interface NasaFrame {
 export class NasaDecodeError extends Error {
   constructor(
     message: string,
-    public readonly code:
-      | 'too_short'
-      | 'bad_start'
-      | 'bad_end'
-      | 'bad_size'
-      | 'truncated_message',
+    public readonly code: 'too_short' | 'bad_start' | 'bad_end' | 'bad_size' | 'truncated_message',
   ) {
     super(message);
     this.name = 'NasaDecodeError';

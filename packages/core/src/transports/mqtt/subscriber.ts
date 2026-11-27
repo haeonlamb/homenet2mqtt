@@ -365,7 +365,10 @@ export class MqttSubscriber {
             }
           }
 
-          await this.commandManager.send(targetEntity, commandPacket, { ackMatch });
+          await this.commandManager.send(targetEntity, commandPacket, {
+            ackMatch,
+            command: commandName,
+          });
         } catch (error) {
           logger.error(
             { err: error, entity: targetEntity.name },

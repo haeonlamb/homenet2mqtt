@@ -232,6 +232,31 @@
           "default": 100,
           "type": "number"
         },
+        "tx_retry_backoff": {
+          "description": "Multiplier applied to `tx_delay` for each further retry\n(retry n waits `tx_delay * tx_retry_backoff^(n-1)`). Must be >= 1.",
+          "default": 1,
+          "type": "number"
+        },
+        "tx_idle_gap": {
+          "description": "Bus idle gating (in ms). Before every physical write (including retries) wait\nuntil no RX bytes have arrived on this port for at least this long.\nMeasured from the arrival of the last raw RX chunk. 0 disables it.",
+          "default": 0,
+          "type": "number"
+        },
+        "tx_idle_max_wait": {
+          "description": "Upper bound (in ms) for the `tx_idle_gap` wait. If the bus never goes idle\nwithin this time the frame is sent anyway (and a warning is logged).",
+          "default": 1000,
+          "type": "number"
+        },
+        "tx_min_interval": {
+          "description": "Minimum time (in ms) between the end of one command (ACK, final failure or\nfire-and-forget send) and the start of the next command on the same port.\nAn entity-level value applies to commands for that entity. 0 disables it.",
+          "default": 0,
+          "type": "number"
+        },
+        "tx_coalesce": {
+          "description": "Coalesce queued commands: a new command for the same entity and the same\ncommand kind (mode, temperature, fan mode, preset, on/off, ...) replaces a\ncommand that is still waiting in the queue. Started commands and raw sends\nare never replaced.",
+          "default": false,
+          "type": "boolean"
+        },
         "rx_timeout": {
           "description": "Maximum time (in ms) to wait for a status update packet.",
           "type": "number"
@@ -370,6 +395,9 @@
               "type": "string"
             }
           ]
+        },
+        "brightness_scale": {
+          "type": "number"
         },
         "state_color_temp_kelvin": {
           "description": "Numeric state schema that can be either a structured schema object or a CEL expression string.\nCEL expressions are evaluated at runtime to extract numeric values from packet data.",
@@ -605,6 +633,11 @@
           "type": "string"
         },
         "state_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
           "type": "string"
         },
         "icon": {
@@ -1454,6 +1487,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -1625,6 +1663,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -1694,6 +1737,11 @@
           "type": "string"
         },
         "state_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
           "type": "string"
         },
         "icon": {
@@ -1788,6 +1836,11 @@
           "type": "string"
         },
         "state_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
           "type": "string"
         },
         "icon": {
@@ -2027,6 +2080,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -2130,6 +2188,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -2229,6 +2292,11 @@
           "type": "string"
         },
         "state_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
           "type": "string"
         },
         "icon": {
@@ -2361,6 +2429,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -2466,6 +2539,11 @@
           "type": "string"
         },
         "state_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
           "type": "string"
         },
         "icon": {
@@ -2705,6 +2783,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -2825,6 +2908,11 @@
         "state_class": {
           "type": "string"
         },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
+          "type": "string"
+        },
         "icon": {
           "type": "string"
         },
@@ -2917,6 +3005,11 @@
           "type": "string"
         },
         "state_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "description": "HA entity_category: 'config' (user-tweakable settings the user typically\ndoesn't touch) or 'diagnostic' (internal/debug values). Hides entity from\nthe default device card while keeping it available for automations.",
+          "enum": ["config", "diagnostic"],
           "type": "string"
         },
         "icon": {

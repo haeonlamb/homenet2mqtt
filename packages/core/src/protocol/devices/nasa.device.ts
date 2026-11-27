@@ -34,7 +34,10 @@ import { logger } from '../../utils/logger.js';
  */
 export class NasaDevice extends Device {
   private readonly nasaConfig: NasaEntityConfig;
-  private readonly idToBinding: Map<number, NasaMessageBinding & { id: number; logicalName: string }>;
+  private readonly idToBinding: Map<
+    number,
+    NasaMessageBinding & { id: number; logicalName: string }
+  >;
   private readonly nameToBinding: Map<string, NasaMessageBinding & { id: number }>;
   private readonly rxSrc: ParsedAddrFilter | null;
   private readonly rxDst: ParsedAddrFilter | null;
@@ -82,7 +85,10 @@ export class NasaDevice extends Device {
       frame = decodeNasaFrame(packet);
     } catch (err) {
       if (err instanceof NasaDecodeError) {
-        logger.debug({ err: err.message, code: err.code, id: this.config.id }, '[NasaDevice] decode failed');
+        logger.debug(
+          { err: err.message, code: err.code, id: this.config.id },
+          '[NasaDevice] decode failed',
+        );
         return null;
       }
       throw err;
@@ -310,8 +316,7 @@ interface ParsedAddrFilter {
 function resolveAddrBytes(spec: NasaAddrSpec | undefined): [number, number, number] | undefined {
   if (spec === undefined) return undefined;
   if (Array.isArray(spec)) return [spec[0] & 0xff, spec[1] & 0xff, spec[2] & 0xff];
-  if (typeof spec === 'number')
-    return [(spec >> 16) & 0xff, (spec >> 8) & 0xff, spec & 0xff];
+  if (typeof spec === 'number') return [(spec >> 16) & 0xff, (spec >> 8) & 0xff, spec & 0xff];
   return undefined;
 }
 

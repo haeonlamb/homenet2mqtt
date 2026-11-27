@@ -200,6 +200,45 @@ export interface PacketDefaults {
   tx_timeout?: number;
 
   /**
+   * Multiplier applied to `tx_delay` for each further retry
+   * (retry n waits `tx_delay * tx_retry_backoff^(n-1)`). Must be >= 1.
+   * @default 1
+   */
+  tx_retry_backoff?: number;
+
+  /**
+   * Bus idle gating (in ms). Before every physical write (including retries) wait
+   * until no RX bytes have arrived on this port for at least this long.
+   * Measured from the arrival of the last raw RX chunk. 0 disables it.
+   * @default 0
+   */
+  tx_idle_gap?: number;
+
+  /**
+   * Upper bound (in ms) for the `tx_idle_gap` wait. If the bus never goes idle
+   * within this time the frame is sent anyway (and a warning is logged).
+   * @default 1000
+   */
+  tx_idle_max_wait?: number;
+
+  /**
+   * Minimum time (in ms) between the end of one command (ACK, final failure or
+   * fire-and-forget send) and the start of the next command on the same port.
+   * An entity-level value applies to commands for that entity. 0 disables it.
+   * @default 0
+   */
+  tx_min_interval?: number;
+
+  /**
+   * Coalesce queued commands: a new command for the same entity and the same
+   * command kind (mode, temperature, fan mode, preset, on/off, ...) replaces a
+   * command that is still waiting in the queue. Started commands and raw sends
+   * are never replaced.
+   * @default false
+   */
+  tx_coalesce?: boolean;
+
+  /**
    * Maximum time (in ms) to wait for a status update packet.
    */
   rx_timeout?: number;

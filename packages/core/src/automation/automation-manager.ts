@@ -1280,6 +1280,7 @@ export class AutomationManager {
     await this.commandManager.send(entity, packet, {
       priority: isLowPriority ? 'low' : 'normal',
       ackMatch,
+      command: normalized,
     });
   }
 

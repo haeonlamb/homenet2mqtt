@@ -51,10 +51,7 @@ describe('PacketParser with Samsung NASA framing', () => {
   it('skips preamble bytes (0xFD/0x55) before start byte', () => {
     const parser = new PacketParser(NASA_DEFAULTS);
     // Real RS485 stream: 0xFD preamble + frame
-    const stream = Buffer.from(
-      'fdfdfffdfd320011100100b0ffffc0141501200f00e96d34',
-      'hex',
-    );
+    const stream = Buffer.from('fdfdfffdfd320011100100b0ffffc0141501200f00e96d34', 'hex');
     const result = parser.parseChunk(stream);
     expect(result).toHaveLength(1);
     expect(result[0]).toEqual(Buffer.from('320011100100b0ffffc0141501200f00e96d34', 'hex'));

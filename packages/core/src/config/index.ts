@@ -54,6 +54,45 @@ function parseToNumber(value: unknown): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+/** Duration-typed bus-safety keys accepted in packet_defaults (global and per entity). */
+const TX_SAFETY_DURATION_KEYS = ['tx_idle_gap', 'tx_idle_max_wait', 'tx_min_interval'] as const;
+
+function normalizeTxSafetyDurations(pd: Record<string, unknown>): void {
+  for (const key of TX_SAFETY_DURATION_KEYS) {
+    if (pd[key] !== undefined && pd[key] !== null && typeof pd[key] !== 'number') {
+      try {
+        pd[key] = parseDuration(String(pd[key]).trim());
+      } catch {
+        // Leave invalid values untouched; validateConfig reports them.
+      }
+    }
+  }
+}
+
+function validateTxSafetyOptions(
+  pd: Record<string, unknown>,
+  label: string,
+  errors: string[],
+): void {
+  for (const key of TX_SAFETY_DURATION_KEYS) {
+    const value = pd[key];
+    if (value === undefined) continue;
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+      errors.push(`${label}.${key}는 0 이상의 숫자(ms) 또는 duration 문자열이어야 합니다.`);
+    }
+  }
+  if (pd.tx_coalesce !== undefined && typeof pd.tx_coalesce !== 'boolean') {
+    errors.push(`${label}.tx_coalesce는 true 또는 false여야 합니다.`);
+  }
+  const backoff = pd.tx_retry_backoff;
+  if (
+    backoff !== undefined &&
+    (typeof backoff !== 'number' || !Number.isFinite(backoff) || backoff < 1)
+  ) {
+    errors.push(`${label}.tx_retry_backoff는 1 이상의 숫자여야 합니다.`);
+  }
+}
+
 function normalizeIndexAlias(value: unknown): void {
   if (!value || typeof value !== 'object') return;
 
@@ -132,6 +171,10 @@ export function normalizeConfig(config: HomenetBridgeConfig) {
         if ((entity as any).packet_defaults && !(entity as any).packet_parameters) {
           (entity as any).packet_parameters = (entity as any).packet_defaults;
           delete (entity as any).packet_defaults;
+        }
+        const entityPacketParams = (entity as any).packet_parameters;
+        if (entityPacketParams && typeof entityPacketParams === 'object') {
+          normalizeTxSafetyDurations(entityPacketParams);
         }
 
         // Handle sensor state_text/state_value aliases for leniency
@@ -393,6 +436,7 @@ export function normalizeConfig(config: HomenetBridgeConfig) {
     if (pd.tx_timeout !== undefined) {
       pd.tx_timeout = parseDuration(pd.tx_timeout as any);
     }
+    normalizeTxSafetyDurations(pd as Record<string, unknown>);
     logger.debug({ packet_defaults: pd }, '[config] Normalized packet_defaults');
   }
 
@@ -563,6 +607,11 @@ export function validateConfig(
         errors.push('packet_defaults.rx_length는 rx_max_length보다 작거나 같아야 합니다.');
       }
     }
+    validateTxSafetyOptions(
+      config.packet_defaults as Record<string, unknown>,
+      'packet_defaults',
+      errors,
+    );
   }
 
   ENTITY_TYPE_KEYS.forEach((type) => {
@@ -582,6 +631,15 @@ export function validateConfig(
 
       if (!('id' in entity) || typeof entity.id !== 'string' || !entity.id.trim()) {
         errors.push(`${String(type)}[${index}]에 유효한 id(문자열)가 필요합니다.`);
+      }
+
+      const entityPacketParams = (entity as any).packet_parameters;
+      if (entityPacketParams && typeof entityPacketParams === 'object') {
+        validateTxSafetyOptions(
+          entityPacketParams as Record<string, unknown>,
+          `${String(type)}[${index}] (${(entity as any).id}).packet_defaults`,
+          errors,
+        );
       }
 
       const hasEmptySchema = (val: any) => {

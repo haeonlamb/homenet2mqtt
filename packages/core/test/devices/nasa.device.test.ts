@@ -206,14 +206,29 @@ describe('NasaDevice — wallpad-style 5-message bundle (tx_prefix + tx_carry_st
         // Order matches captured wallpad bundle: power → mode → fan → setpoint
         tx_carry_state: ['power', 'mode', 'fan_mode', 'target_temp'],
         messages: {
-          power:        { id: 0x4000, attribute: 'power',              type: 'enum',  values: { 0: 'off', 1: 'on' } },
-          mode:         { id: 0x4001, attribute: 'mode',               type: 'enum',  values: { 0: 'auto', 1: 'cool', 2: 'dry', 3: 'fan_only' } },
-          fan_mode:     { id: 0x4006, attribute: 'fan_mode',           type: 'enum',  values: { 0: 'auto', 1: 'low', 2: 'medium', 3: 'high' } },
-          target_temp:  { id: 0x4201, attribute: 'target_temperature', type: 'int16', scale: 0.1 },
+          power: { id: 0x4000, attribute: 'power', type: 'enum', values: { 0: 'off', 1: 'on' } },
+          mode: {
+            id: 0x4001,
+            attribute: 'mode',
+            type: 'enum',
+            values: { 0: 'auto', 1: 'cool', 2: 'dry', 3: 'fan_only' },
+          },
+          fan_mode: {
+            id: 0x4006,
+            attribute: 'fan_mode',
+            type: 'enum',
+            values: { 0: 'auto', 1: 'low', 2: 'medium', 3: 'high' },
+          },
+          target_temp: { id: 0x4201, attribute: 'target_temperature', type: 'int16', scale: 0.1 },
         },
       },
-      command_off:  { message: 'power', value: 0 },
-      command_cool: { messages: [{ name: 'power', value: 1 }, { name: 'mode', value: 1 }] },
+      command_off: { message: 'power', value: 0 },
+      command_cool: {
+        messages: [
+          { name: 'power', value: 1 },
+          { name: 'mode', value: 1 },
+        ],
+      },
       command_temperature: { message: 'target_temp', value_from: 'input' },
     } as any;
   }
@@ -286,15 +301,39 @@ describe('NasaDevice — internal binding (carry-only, not published)', () => {
         tx_carry_state: ['power', 'mode', 'fan_mode', 'target_temp'],
         messages: {
           // Internal: needed for carry, but not published as switch state.
-          power:       { id: 0x4000, attribute: 'power',              type: 'enum',  values: { 0: 'off', 1: 'on' }, internal: true },
-          mode:        { id: 0x4001, attribute: 'mode',               type: 'enum',  values: { 0: 'auto', 1: 'cool' }, internal: true },
-          fan_mode:    { id: 0x4006, attribute: 'fan_mode',           type: 'enum',  values: { 0: 'auto', 1: 'low' }, internal: true },
-          target_temp: { id: 0x4201, attribute: 'target_temperature', type: 'int16', scale: 0.1, internal: true },
+          power: {
+            id: 0x4000,
+            attribute: 'power',
+            type: 'enum',
+            values: { 0: 'off', 1: 'on' },
+            internal: true,
+          },
+          mode: {
+            id: 0x4001,
+            attribute: 'mode',
+            type: 'enum',
+            values: { 0: 'auto', 1: 'cool' },
+            internal: true,
+          },
+          fan_mode: {
+            id: 0x4006,
+            attribute: 'fan_mode',
+            type: 'enum',
+            values: { 0: 'auto', 1: 'low' },
+            internal: true,
+          },
+          target_temp: {
+            id: 0x4201,
+            attribute: 'target_temperature',
+            type: 'int16',
+            scale: 0.1,
+            internal: true,
+          },
           // External: this is the switch state
-          swing_lr:    { id: 0x407e, attribute: 'state',              type: 'enum',  values: { 0: 'OFF', 1: 'ON' } },
+          swing_lr: { id: 0x407e, attribute: 'state', type: 'enum', values: { 0: 'OFF', 1: 'ON' } },
         },
       },
-      command_on:  { message: 'swing_lr', value: 1 },
+      command_on: { message: 'swing_lr', value: 1 },
       command_off: { message: 'swing_lr', value: 0 },
     } as any;
   }

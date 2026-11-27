@@ -131,7 +131,7 @@ describe('AutomationManager', () => {
     expect(commandManager.send).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'light_1', type: 'light' }),
       [0x01],
-      { priority: 'normal' },
+      { priority: 'normal', command: 'command_on' },
     );
   });
 
@@ -994,6 +994,7 @@ describe('AutomationManager', () => {
 
     expect(commandManager.send).toHaveBeenCalledWith(expect.anything(), [0x01], {
       priority: 'low',
+      command: 'command_on',
     });
   });
 
@@ -1038,6 +1039,7 @@ describe('AutomationManager', () => {
 
     expect(commandManager.send).toHaveBeenCalledWith(expect.anything(), [0x01], {
       priority: 'normal',
+      command: 'command_on',
     });
   });
 

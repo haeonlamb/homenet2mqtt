@@ -649,7 +649,10 @@ export class HomeNetBridge extends EventEmitter {
         }
       }
 
-      await context.commandManager.send(targetEntity, commandPacket, { ackMatch });
+      await context.commandManager.send(targetEntity, commandPacket, {
+        ackMatch,
+        command: commandName,
+      });
       return { success: true, packet: hexPacket };
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
@@ -960,6 +963,8 @@ export class HomeNetBridge extends EventEmitter {
 
       port.on('data', (data) => {
         context.lastDataTimestamp = this.getMonotonicMs();
+        // Every raw chunk (incl. partial frames) marks the bus busy for tx_idle_gap.
+        context.commandManager.recordRxActivity();
         if (!context.rawPacketListener) {
           context.stateManager.processIncomingData(data);
         }

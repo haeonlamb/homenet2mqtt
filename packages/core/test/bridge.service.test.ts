@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events';
 import { Duplex } from 'stream';
 import { HomeNetBridge } from '../src/service/bridge.service';
 import { eventBus } from '../src/service/event-bus.js';
+import { CommandManager } from '../src/service/command.manager';
 
 vi.mock('mqtt', () => ({
   default: {
@@ -77,6 +78,18 @@ describe('HomeNetBridge Packet Interval Analysis', () => {
     eventBusEmitSpy.mockClear();
     vi.useRealTimers();
     bridge.stop();
+  });
+
+  it('marks RX bus activity on the command manager for every raw chunk', () => {
+    const rxSpy = vi.spyOn(CommandManager.prototype, 'recordRxActivity');
+
+    // Partial frames count as activity, with or without the raw packet listener.
+    fakeSerialPort.emit('data', Buffer.from([0x82]));
+    bridge.startRawPacketListener();
+    fakeSerialPort.emit('data', Buffer.from([0x81, 0x01]));
+
+    expect(rxSpy).toHaveBeenCalledTimes(2);
+    rxSpy.mockRestore();
   });
 
   it('should calculate interval between packets and emit raw-data-with-interval event', () => {

@@ -1,5 +1,5 @@
 name: Homenet2MQTT (NASA)
-version: "3.4.1-nasa.2"
+version: "3.4.1-nasa.3"
 breaking_versions: [2.0.0]
 slug: h2m
 description: Bridge between RS485 HomeNet devices and MQTT — fork with Samsung NASA HVAC support (rebased on upstream 3.4.1).
