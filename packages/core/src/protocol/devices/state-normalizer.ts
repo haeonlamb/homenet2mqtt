@@ -504,6 +504,24 @@ export const normalizeDeviceState = (
       }
     }
 
+    // `state_preset_none` is evaluated separately on purpose: 'none' must never be
+    // added to PRESET_MODE_MAPPINGS, because discovery builds `preset_modes` from that
+    // list and Home Assistant rejects MQTT climates whose preset_modes include 'none'.
+    // Without this, a preset (e.g. away) once reported could never be cleared.
+    if (!normalized.preset_mode) {
+      const matched = resolveFlag(
+        normalized,
+        cleanupKeys,
+        'preset_none',
+        entityConfig.state_preset_none,
+        payload,
+        options,
+      );
+      if (matched) {
+        normalized.preset_mode = 'none';
+      }
+    }
+
     if (!normalized.fan_mode && normalized.custom_fan) {
       normalized.fan_mode = normalized.custom_fan;
     }

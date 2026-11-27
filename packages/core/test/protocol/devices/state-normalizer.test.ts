@@ -192,6 +192,27 @@ describe('normalizeDeviceState', () => {
       expect(result).toEqual({ custom_fan: 'my_custom_mode', fan_mode: 'my_custom_mode' });
     });
 
+    it('should clear a preset via state_preset_none (Commax heater away 0x84 vs 0x80-0x83)', () => {
+      const config = {
+        type: 'climate',
+        state_preset_away: { offset: 1, data: [0x84] },
+        state_preset_none: { offset: 1, data: [0x80], mask: [0xfc] },
+      };
+      const frame = (status: number) => new Uint8Array([0x82, status, 0x04, 0x20, 0x20]);
+      expect(normalizeDeviceState(config, frame(0x84), {})).toEqual({ preset_mode: 'away' });
+      expect(normalizeDeviceState(config, frame(0x81), {})).toEqual({ preset_mode: 'none' });
+      expect(normalizeDeviceState(config, frame(0x83), {})).toEqual({ preset_mode: 'none' });
+      expect(normalizeDeviceState(config, frame(0x80), {})).toEqual({ preset_mode: 'none' });
+    });
+
+    it('should not report preset none when no preset schema matches', () => {
+      const config = {
+        type: 'climate',
+        state_preset_away: { offset: 1, data: [0x84] },
+      };
+      expect(normalizeDeviceState(config, new Uint8Array([0x82, 0x81]), {})).toEqual({});
+    });
+
     it('should fallback to custom_preset if preset_mode not matched', () => {
       const config = { type: 'climate' };
       const updates = { custom_preset: 'my_preset' };
